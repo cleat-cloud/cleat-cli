@@ -105,9 +105,80 @@ defmodule Cleat.Commands.Analytics do
       Output.info("STALE  the sidecar did not answer — numbers may be missing.")
     end
 
+    print_previous(data["previous"])
+    print_alerts(data["alerts"])
+    print_events(data["events"])
+    print_funnel(data["funnel"])
     print_rows("PATHS", "PATH", data["paths"])
     print_rows("REFERRERS", "REFERRER", data["referrers"])
     print_utm(data["utm"])
+  end
+
+  defp print_previous(%{"pageviews" => pageviews, "uniques" => uniques}) do
+    Output.info("previous period  pageviews=#{pageviews}  uniques=#{uniques}")
+  end
+
+  defp print_previous(_), do: :ok
+
+  defp print_alerts(alerts) do
+    case alerts || [] do
+      [] ->
+        :ok
+
+      rows ->
+        Output.info("ALERTS")
+        Output.table(Enum.map(rows, fn row -> [row["rule"], row["count"]] end), ["RULE", "COUNT"])
+    end
+  end
+
+  defp print_events(events) do
+    case events || [] do
+      [] ->
+        Output.info("EVENTS  —")
+
+      rows ->
+        Output.table(Enum.map(rows, fn row -> [row["name"], row["count"]] end), ["EVENT", "COUNT"])
+    end
+  end
+
+  defp print_funnel(funnel) do
+    case funnel || [] do
+      [] ->
+        Output.info("FUNNEL  —")
+
+      rows ->
+        table =
+          Enum.map(rows, fn row ->
+            [
+              funnel_origin(row),
+              funnel_utm(row),
+              row["visits"],
+              row["signup_started"],
+              row["signup_completed"],
+              row["signup_failed"]
+            ]
+          end)
+
+        Output.table(table, ["ORIGIN", "UTM", "VISITS", "STARTED", "COMPLETED", "FAILED"])
+    end
+  end
+
+  defp funnel_origin(%{"referrer" => referrer, "source" => source}) do
+    cond do
+      referrer not in [nil, ""] -> referrer
+      source not in [nil, ""] -> source
+      true -> "(direct)"
+    end
+  end
+
+  defp funnel_utm(row) do
+    [row["source"], row["medium"], row["campaign"]]
+    |> Enum.reject(&(&1 in [nil, ""]))
+    |> Enum.join("/")
+    |> case do
+      "" -> "—"
+      value -> value
+    end
   end
 
   defp print_rows(label, column, rows) do
@@ -116,10 +187,17 @@ defmodule Cleat.Commands.Analytics do
     if rows == [] do
       Output.info("#{label}  —")
     else
-      table = Enum.map(rows, fn row -> [row["path"] || row["referrer"], row["pageviews"]] end)
+      table =
+        Enum.map(rows, fn row ->
+          [row["path"] || referrer_label(row["referrer"]), row["pageviews"]]
+        end)
+
       Output.table(table, [column, "PAGEVIEWS"])
     end
   end
+
+  defp referrer_label(referrer) when referrer in [nil, ""], do: "(direct)"
+  defp referrer_label(referrer), do: referrer
 
   defp print_utm(rows) do
     rows = rows || []
