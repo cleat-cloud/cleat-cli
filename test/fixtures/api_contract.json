@@ -53,6 +53,10 @@
     "paths",
     "referrers",
     "utm",
+    "events",
+    "funnel",
+    "previous",
+    "alerts",
     "stale"
   ],
   "deployment": [
@@ -233,6 +237,7 @@
     "name",
     "host_ip",
     "ssh_user",
+    "ssh_port",
     "region",
     "provider",
     "deploy_mode",
@@ -244,6 +249,7 @@
     "disk_gb",
     "monthly_price_usd",
     "specs_synced_at",
+    "edge_server_id",
     "inserted_at"
   ],
   "tenant": [

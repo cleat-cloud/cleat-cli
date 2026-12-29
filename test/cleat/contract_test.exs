@@ -20,7 +20,7 @@ defmodule Cleat.ContractTest do
     "analytics_requested" => ~w(app_id slug name host requests),
     "analytics_visited" => ~w(app_id slug name host pageviews),
     "analytics_summary" =>
-      ~w(app_id slug range pageviews uniques series paths referrers utm stale),
+      ~w(app_id slug range pageviews uniques series paths referrers utm events funnel previous alerts stale),
     "server" =>
       ~w(id name host_ip ssh_user region provider deploy_mode instance_status bundle_name cpu_count ram_mb disk_gb),
     "deployment" =>

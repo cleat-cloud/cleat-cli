@@ -293,7 +293,7 @@ defmodule Cleat.MCP.Tools.Observability do
       %{
         "name" => "analytics_summary",
         "description" =>
-          "Pageview summary for one app: pageviews, uniques, series, top paths, referrers and UTM. range is 24h, 7d or 90d; stale=true means the sidecar did not answer.",
+          "Pageview summary for one app: pageviews, uniques, previous-period comparison, series, normalized top paths, referrers, UTM, custom events, signup funnel by origin, and 24h conversion alerts. range is 24h, 7d or 90d; stale=true means the sidecar did not answer.",
         "inputSchema" => %{
           "type" => "object",
           "properties" => %{

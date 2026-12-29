@@ -110,6 +110,48 @@ defmodule Cleat.Commands.AnalyticsTest do
     assert output =~ "news/email/launch"
   end
 
+  test "show prints previous period, alerts, events and signup funnel" do
+    Req.Test.stub(__MODULE__, fn conn ->
+      Req.Test.json(conn, %{
+        "data" => %{
+          "slug" => "fagulha-app",
+          "range" => "24h",
+          "pageviews" => 5,
+          "uniques" => 2,
+          "previous" => %{"pageviews" => 3, "uniques" => 1},
+          "series" => [],
+          "paths" => [%{"path" => "/projetos/:id/dossie", "pageviews" => 3}],
+          "referrers" => [%{"referrer" => "", "pageviews" => 1}],
+          "utm" => [],
+          "events" => [%{"name" => "signup_failed", "count" => 1}],
+          "funnel" => [
+            %{
+              "referrer" => "www.google.com",
+              "source" => "google",
+              "medium" => "cpc",
+              "campaign" => "launch",
+              "visits" => 4,
+              "signup_started" => 2,
+              "signup_completed" => 1,
+              "signup_failed" => 1
+            }
+          ],
+          "alerts" => [%{"rule" => "signup_failed", "count" => 1}],
+          "stale" => false
+        }
+      })
+    end)
+
+    output = capture_io(fn -> assert :ok = Analytics.run(["show", "fagulha-app"], @conn) end)
+
+    assert output =~ "previous period  pageviews=3  uniques=1"
+    assert output =~ "signup_failed"
+    assert output =~ "(direct)"
+    assert output =~ "www.google.com"
+    assert output =~ "google/cpc/launch"
+    assert output =~ "STARTED"
+  end
+
   test "show flags a stale summary" do
     Req.Test.stub(__MODULE__, fn conn ->
       Req.Test.json(conn, %{
